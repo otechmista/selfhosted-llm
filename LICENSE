@@ -1,0 +1,20 @@
+MIT License (Modificada para fins de documentação e estudo)
+
+Copyright (c) 2024 selfhosted-llm
+
+Permissão é concedida, gratuitamente, a qualquer pessoa que obtenha uma cópia deste
+projeto e dos arquivos de documentação associados (o "Selfhosted llm"),
+para usar, copiar, modificar, mesclar, publicar e distribuir o Projeto, e
+xclusivamente para fins de estudo, documentação e uso pessoal, sujeito às seguintes condições:
+
+O aviso de copyright acima e este aviso de permissão devem ser incluídos em todas as cópias
+ou partes substanciais do Projeto.
+
+O Projeto é fornecido "como está", sem qualquer tipo de garantia, expressa ou implícita,
+incluindo, mas não se limitando às garantias de comercialização, adequação a um propósito
+específico e não violação. Em nenhum caso os autores ou detentores do copyright serão responsáveis
+por qualquer reclamação, dano ou outra responsabilidade, seja em uma ação de contrato, ato ilícito
+ou de outra forma, decorrente de ou em conexão com o Projeto ou o uso ou outros negócios no Projeto.
+
+Observação: Este projeto consiste apenas em documentação e arquivos de configuração Docker
+Compose, sem implementação de código original. O objetivo é exclusivamente educacional e de estudo.
