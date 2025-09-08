@@ -1,10 +1,8 @@
-build:
-	docker-compose build
 up:
-	docker-compose up -d
+	docker-compose up -d --build
 down:
 	docker-compose down --volumes --remove-orphans
 logs:
-	docker-compose logs -f
+    docker log -n 200 ollama
 clean:
 	docker system prune -a --volumes -f
