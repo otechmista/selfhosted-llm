@@ -1,42 +1,35 @@
 version: "3.9"
+
 services:
   ollama:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: my-ollama
-    restart: unless-stopped
+    image: custom-ollama:latest
+    container_name: ollama
     ports:
       - "11434:11434"
     volumes:
       - ollama:/root/.ollama
-    environment:
-      - OLLAMA_NUM_THREADS=4
-      - OLLAMA_NOHISTORY=1
-      - OLLAMA_KEEP_ALIVE=30m
-      - MODEL=phi3:mini
-      #- NVIDIA_VISIBLE_DEVICES=all
-      #- NVIDIA_DRIVER_CAPABILITIES=compute,utility
-  #   deploy:
-  #     resources:
-  #       reservations:
-  #         devices:
-  #           - driver: nvidia
-  #             count: all
-  #             capabilities: [gpu]
-  openwebui:
-    image: ghcr.io/open-webui/open-webui:latest
-    container_name: openwebui
     restart: unless-stopped
-    ports:
-      - "3000:8080"
-    environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
-    volumes:
-      - openwebui:/app/backend/data
+    # environment:
+    #   - NVIDIA_VISIBLE_DEVICES=all
+    #   - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: openwebui
     depends_on:
       - ollama
-
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    ports:
+      - "3000:8080"
 volumes:
   ollama:
-  openwebui:

@@ -1,66 +1,104 @@
-# Selfhosted LLM com Ollama e Open WebUI
+# Selfhosted LLM
 
-Este projeto permite rodar modelos de linguagem localmente utilizando o [Ollama](https://ollama.com/) e uma interface gráfica amigável via [Open WebUI](https://github.com/open-webui/open-webui).
+Este projeto fornece uma solução simples e pronta para rodar modelos de linguagem (LLMs) localmente utilizando [Ollama](https://ollama.com/) e [Open WebUI](https://github.com/open-webui/open-webui). Ele utiliza Docker e Docker Compose para facilitar a instalação, gerenciamento e uso dos serviços, permitindo que você tenha uma interface web para interagir com modelos como o Phi-3 Mini, tudo hospedado em sua própria máquina.
 
-## Funcionalidades
+## Visão Geral
 
-- **Ollama**: Servidor para rodar modelos LLM localmente.
-- **Open WebUI**: Interface web para interagir com o Ollama.
-- **Modelo padrão**: `phi3:mini` é baixado automaticamente ao iniciar o container.
-- **Persistência**: Dados e modelos são mantidos em volumes Docker.
+- **Ollama**: Plataforma para rodar e gerenciar modelos de linguagem localmente.
+- **Open WebUI**: Interface web amigável para interagir com o Ollama.
+- **Docker Compose**: Orquestração dos serviços, facilitando o deploy e gerenciamento.
 
-## Como usar
+## Como Usar
 
 ### Pré-requisitos
 
 - [Docker](https://docs.docker.com/get-docker/)
 - [Docker Compose](https://docs.docker.com/compose/install/)
 
-### Subindo o projeto
+### Passos para iniciar
 
-```sh
-make up
-```
+1. **Clone o repositório:**
 
-Acesse a interface web em [http://localhost:3000](http://localhost:3000).
+   ```sh
+   git clone https://github.com/otechmista/selfhosted-llm.git
+   cd selfhosted-llm
+   ```
 
-### Parando o projeto
+2. **Suba os serviços:**
 
-```sh
-make down
-```
+   ```sh
+   make up
+   ```
 
-### Limpando recursos
+   Ou, alternativamente:
 
-```sh
-make clean
-```
+   ```sh
+   docker-compose up -d --build
+   ```
 
-## Estrutura dos containers
+3. **Acesse a interface web:**
 
-- **ollama**: Expõe a porta `11434`, responsável por servir o modelo LLM.
-- **openwebui**: Expõe a porta `3000`, interface web conectada ao Ollama.
+   Abra seu navegador e acesse: [http://localhost:3000](http://localhost:3000)
 
-## Configurações
+   O modelo `phi3:mini` será baixado automaticamente no primeiro uso.
 
-- O modelo padrão é `phi3:mini`, mas pode ser alterado editando a variável `MODEL` no arquivo `compose.yml`.
-- Recursos como número de threads e histórico podem ser ajustados via variáveis de ambiente.
+### Comandos úteis
 
-## Personalização
+- **Parar os serviços:**
 
-Para usar outro modelo, altere a linha:
+  ```sh
+  make down
+  ```
 
-```yml
-MODEL=phi3:mini
-```
+- **Ver logs:**
 
-no arquivo `compose.yml` para o modelo desejado, por exemplo `llama2:7b`.
+  ```sh
+  make logs
+  ```
 
-## Observações
+- **Limpar recursos não utilizados:**
 
-- O projeto está pronto para uso em CPU. Para usar GPU, descomente as linhas relacionadas à NVIDIA no `compose.yml`.
-- Os volumes garantem que os dados e modelos não sejam perdidos ao reiniciar os containers.
+  ```sh
+  make clean
+  ```
+
+## Habilitando GPU
+
+Para utilizar aceleração via GPU (NVIDIA), siga os passos abaixo:
+
+1. Instale o [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) em seu sistema.
+
+2. Descomente as linhas relacionadas à GPU no arquivo `compose.yml`:
+
+   ```yaml
+   # environment:
+   #   - NVIDIA_VISIBLE_DEVICES=all
+   #   - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+   # deploy:
+   #   resources:
+   #     reservations:
+   #       devices:
+   #         - driver: nvidia
+   #           count: all
+   #           capabilities: [gpu]
+   ```
+
+3. Suba novamente os serviços:
+
+   ```sh
+   make down
+   make up
+   ```
+
+> **Observação:** O suporte à GPU depende do seu hardware e drivers instalados.
 
 ## Licença
 
-Este projeto é distribuído sob a licença MIT.
+Este projeto está sob a [Licença MIT modificada](https://github.com/otechmista/selfhosted-llm/blob/main/LICENSE) para fins de documentação e estudo.
+
+## Referências
+
+- [Ollama](https://ollama.com/)
+- [Open WebUI](https://github.com/open-webui/open-webui)
+- [Docker](https://www.docker.com/)
+- [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
