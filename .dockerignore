@@ -1,1 +1,20 @@
+# Ignorar arquivos e pastas desnecessários para o build da imagem Docker
+.git
+.gitignore
 README.md
+LICENSE
+Makefile
+compose.yml
+
+# Ignorar arquivos temporários e de sistema
+*.log
+*.tmp
+*.swp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Ignorar diretórios comuns de IDEs/editors
+.vscode/
+.idea/
+.env
