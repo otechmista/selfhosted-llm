@@ -1,104 +1,185 @@
 # Selfhosted LLM
 
-Este projeto fornece uma solução simples e pronta para rodar modelos de linguagem (LLMs) localmente utilizando [Ollama](https://ollama.com/) e [Open WebUI](https://github.com/open-webui/open-webui). Ele utiliza Docker e Docker Compose para facilitar a instalação, gerenciamento e uso dos serviços, permitindo que você tenha uma interface web para interagir com modelos como o Phi-3 Mini, tudo hospedado em sua própria máquina.
+Run your own local, ChatGPT-like assistant on your machine using [Ollama](https://ollama.com/) and [Open WebUI](https://github.com/open-webui/open-webui).
 
-## Visão Geral
+This repository is meant to help people quickly spin up a private local LLM environment with Docker. It gives you a web chat interface, a local Ollama API, persistent model storage, and an optional path for NVIDIA GPU acceleration.
 
-- **Ollama**: Plataforma para rodar e gerenciar modelos de linguagem localmente.
-- **Open WebUI**: Interface web amigável para interagir com o Ollama.
-- **Docker Compose**: Orquestração dos serviços, facilitando o deploy e gerenciamento.
+## What This Project Provides
 
-## Como Usar
+- A ready-to-run Docker Compose stack for a local LLM.
+- Ollama configured to serve models from your own machine.
+- Open WebUI configured as the browser-based chat interface.
+- Automatic first-start download of the `phi3:mini` model.
+- Persistent Ollama and Open WebUI storage through Docker volumes.
+- Optional NVIDIA GPU configuration comments in `compose.yml`.
 
-### Pré-requisitos
+## How It Works
+
+The stack runs two containers:
+
+- **Ollama** exposes a local model server on `http://localhost:11434`.
+- **Open WebUI** exposes a chat interface on `http://localhost:3000`.
+
+Open WebUI talks to Ollama through Docker's internal network using `http://ollama:11434`.
+
+## Requirements
 
 - [Docker](https://docs.docker.com/get-docker/)
 - [Docker Compose](https://docs.docker.com/compose/install/)
+- Internet access for the first image and model downloads
 
-### Passos para iniciar
+Optional:
 
-1. **Clone o repositório:**
+- `make`, if you want to use the Makefile shortcuts.
+- NVIDIA drivers and [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html), if you want GPU acceleration.
 
-   ```sh
-   git clone https://github.com/otechmista/selfhosted-llm.git
-   cd selfhosted-llm
-   ```
+## Quick Start
 
-2. **Suba os serviços:**
+Clone the repository:
 
-   ```sh
-   make up
-   ```
+```sh
+git clone https://github.com/otechmista/selfhosted-llm.git
+cd selfhosted-llm
+```
 
-   Ou, alternativamente:
+Start the stack:
 
-   ```sh
-   docker-compose up -d --build
-   ```
+```sh
+docker compose up -d --build
+```
 
-3. **Acesse a interface web:**
+Or, if you have `make` installed:
 
-   Abra seu navegador e acesse: [http://localhost:3000](http://localhost:3000)
+```sh
+make up
+```
 
-   O modelo `phi3:mini` será baixado automaticamente no primeiro uso.
+Open the local web interface:
 
-### Comandos úteis
+```text
+http://localhost:3000
+```
 
-- **Parar os serviços:**
+The `phi3:mini` model is downloaded automatically when the Ollama container starts for the first time.
 
-  ```sh
-  make down
-  ```
+## Useful Commands
 
-- **Ver logs:**
+Start the stack:
 
-  ```sh
-  make logs
-  ```
+```sh
+docker compose up -d --build
+```
 
-- **Limpar recursos não utilizados:**
+Stop the stack without deleting downloaded models:
 
-  ```sh
-  make clean
-  ```
+```sh
+docker compose down
+```
 
-## Habilitando GPU
+Stop the stack and remove downloaded models plus Open WebUI data:
 
-Para utilizar aceleração via GPU (NVIDIA), siga os passos abaixo:
+```sh
+docker compose down --volumes --remove-orphans
+```
 
-1. Instale o [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) em seu sistema.
+View logs:
 
-2. Descomente as linhas relacionadas à GPU no arquivo `compose.yml`:
+```sh
+docker compose logs -f
+```
 
-   ```yaml
-   # environment:
-   #   - NVIDIA_VISIBLE_DEVICES=all
-   #   - NVIDIA_DRIVER_CAPABILITIES=compute,utility
-   # deploy:
-   #   resources:
-   #     reservations:
-   #       devices:
-   #         - driver: nvidia
-   #           count: all
-   #           capabilities: [gpu]
-   ```
+View Ollama logs only:
 
-3. Suba novamente os serviços:
+```sh
+docker compose logs -f ollama
+```
 
-   ```sh
-   make down
-   make up
-   ```
+List downloaded models:
 
-> **Observação:** O suporte à GPU depende do seu hardware e drivers instalados.
+```sh
+curl http://localhost:11434/api/tags
+```
 
-## Licença
+If you use Make, the most common shortcuts are:
 
-Este projeto está sob a [Licença MIT modificada](https://github.com/otechmista/selfhosted-llm/blob/main/LICENSE) para fins de documentação e estudo.
+```sh
+make up
+make ps
+make logs
+make logs-ollama
+make logs-webui
+make down
+```
 
-## Referências
+To intentionally remove volumes and reset local data:
+
+```sh
+make reset
+```
+
+## Configuration
+
+The stack works without a `.env` file, but these optional environment variables are supported:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `OLLAMA_MODEL` | `phi3:mini` | Model pulled automatically when Ollama starts. |
+| `OPEN_WEBUI_TAG` | `main` | Open WebUI image tag. |
+| `OLLAMA_PORT` | `11434` | Host port for the Ollama API. |
+| `OPEN_WEBUI_PORT` | `3000` | Host port for the Open WebUI chat interface. |
+
+Example:
+
+```sh
+OLLAMA_MODEL=llama3.2:3b OPEN_WEBUI_PORT=8080 docker compose up -d --build
+```
+
+## Changing the Default Model
+
+The default model can be changed with `OLLAMA_MODEL`:
+
+```sh
+OLLAMA_MODEL=llama3.2:3b docker compose up -d --build
+```
+
+If the stack is already running, you can pull a model manually:
+
+```sh
+make pull-model OLLAMA_MODEL=llama3.2:3b
+```
+
+## NVIDIA GPU Support
+
+To enable NVIDIA GPU acceleration:
+
+1. Install NVIDIA drivers on the host.
+2. Install NVIDIA Container Toolkit.
+3. Uncomment the GPU-related block in `compose.yml`.
+4. Recreate the stack:
+
+```sh
+docker compose down
+docker compose up -d --build
+```
+
+GPU support depends on your hardware, drivers, Docker installation, and operating system.
+
+## Documentation
+
+More detailed documentation is available in [docs](./docs):
+
+- [Overview](./docs/overview.md)
+- [Architecture](./docs/architecture.md)
+- [Operations](./docs/operations.md)
+- [Troubleshooting](./docs/troubleshooting.md)
+
+## References
 
 - [Ollama](https://ollama.com/)
 - [Open WebUI](https://github.com/open-webui/open-webui)
 - [Docker](https://www.docker.com/)
 - [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+
+## License
+
+This project is licensed under the terms described in [LICENSE](./LICENSE).

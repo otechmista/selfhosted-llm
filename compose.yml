@@ -4,15 +4,23 @@ services:
       context: .
       dockerfile: Dockerfile
     image: custom-ollama:latest
-    container_name: ollama
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-phi3:mini}
+      # Uncomment the following lines to enable NVIDIA GPU support.
+      # NVIDIA_VISIBLE_DEVICES: all
+      # NVIDIA_DRIVER_CAPABILITIES: compute,utility
     ports:
-      - "11434:11434"
+      - "${OLLAMA_PORT:-11434}:11434"
     volumes:
       - ollama:/root/.ollama
     restart: unless-stopped
-    # environment:
-    #   - NVIDIA_VISIBLE_DEVICES=all
-    #   - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    healthcheck:
+      test: ["CMD", "ollama", "ps"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    # Uncomment the following block to enable NVIDIA GPU support.
     # deploy:
     #   resources:
     #     reservations:
@@ -20,15 +28,20 @@ services:
     #         - driver: nvidia
     #           count: all
     #           capabilities: [gpu]
+
   openwebui:
-    image: ghcr.io/open-webui/open-webui:git-f718347-ollama
-    container_name: openwebui
+    image: ghcr.io/open-webui/open-webui:${OPEN_WEBUI_TAG:-main}
     depends_on:
-      - ollama
+      ollama:
+        condition: service_healthy
     environment:
-      - OLLAMA_BASE_URL=http://ollama:11434
+      OLLAMA_BASE_URL: http://ollama:11434
     ports:
-      - "3000:8080"
+      - "${OPEN_WEBUI_PORT:-3000}:8080"
+    volumes:
+      - open-webui:/app/backend/data
+    restart: unless-stopped
 
 volumes:
   ollama:
+  open-webui:
